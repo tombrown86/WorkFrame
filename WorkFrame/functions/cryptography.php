@@ -1,19 +1,27 @@
 <?php
 
+function hash_data_string($value) {
+	// PHP 8.1 deprecates null passed to md5(). Older PHP coerced it to "".
+	if($value === null) {
+		return '';
+	}
+	return $value;
+}
+
 function hash_data($secret, $data, $mechanism = 'hmac_ripemd160') {
 	ksort($data);
 	
 	if($mechanism == 'hmac_ripemd160') {
 		$s = '';
 		foreach($data as $k=>$v) {
-			$s .= md5($k) . md5($v);// main purpose of this is to give consistent length to each k+v
+			$s .= md5((string)$k) . md5(hash_data_string($v));// main purpose of this is to give consistent length to each k+v
 		}	
 		return hash_hmac('ripemd160', $s, $secret);
 	} else if($mechanism == 'md5') {
 		log_message(WF_LOG_LEVEL_INFO, "simple md5 hash method is fairly secure but no longer advised");
 		$s = $secret;
 		foreach($data as $k=>$v) {
-			$s .= md5($k) . md5($v);
+			$s .= md5((string)$k) . md5(hash_data_string($v));
 		}
 		return md5($s);
 	}
