@@ -9,6 +9,21 @@ if (strstr($uri, '?')) {
 	$uri = substr($uri, 0, strpos($uri, '?'));
 }
 $base_url = '/' . trim($uri, '/');
+
+// MCP OAuth discovery (RFC 8414 / 9728). Allow before the alphanumeric-only check —
+// live is nginx so public_html/.htaccess rewrites do not run.
+$well_known_rewrites = [
+	'/.well-known/oauth-protected-resource' => 'mcp/oauth_meta_protected_resource',
+	'/.well-known/oauth-protected-resource/mcp' => 'mcp/oauth_meta_protected_resource',
+	'/.well-known/oauth-authorization-server' => 'mcp/oauth_meta_authorization_server',
+	'/.well-known/oauth-authorization-server/mcp' => 'mcp/oauth_meta_authorization_server',
+	'/.well-known/openid-configuration' => 'mcp/oauth_meta_authorization_server',
+];
+$wk_key = rtrim($base_url, '/');
+if (isset($well_known_rewrites[$wk_key])) {
+	$base_url = '/' . $well_known_rewrites[$wk_key];
+}
+
 if (!preg_match('/[\/\w_]+/i', $base_url)) {
 	$base_url = '/error/error/error_400';
 }
